@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Aoc\Year2026;
-
-use Aoc\AbstractDay;
+namespace Aoc;
 
 /**
  * Day 1: Dusty Shed.

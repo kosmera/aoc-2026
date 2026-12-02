@@ -4,6 +4,6 @@
 /.phpunit.result.cache
 
 # Puzzle inputs are personal to your AoC account — keep them out of git.
-/inputs/**/*.txt
+/inputs/*.txt
 
 .DS_Store

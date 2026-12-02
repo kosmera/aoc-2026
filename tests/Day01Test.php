@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Aoc\Tests\Year2026;
+namespace Aoc\Tests;
 
-use Aoc\Year2026\Day01;
+use Aoc\Day01;
 use PHPUnit\Framework\TestCase;
 
 final class Day01Test extends TestCase

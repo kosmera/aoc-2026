@@ -8,31 +8,31 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 use Aoc\Solver;
 
 /**
- * Usage: bin/aoc <year> <day> [inputFile]
- * Example: bin/aoc 2026 1
+ * Usage: bin/aoc <day> [inputFile]
+ * Example: bin/aoc 1
  */
 
 /** @var array<int, string> $argv */
-[, $year, $day] = [...array_pad($argv, 3, null)];
+$day = $argv[1] ?? null;
 
-if ($year === null || $day === null) {
-    fwrite(STDERR, "Usage: bin/aoc <year> <day> [inputFile]\n");
+if ($day === null || !ctype_digit($day)) {
+    fwrite(STDERR, "Usage: bin/aoc <day> [inputFile]\n");
     exit(1);
 }
 
 $day = sprintf('%02d', (int) $day);
-$class = sprintf('Aoc\\Year%s\\Day%s', $year, $day);
+$class = sprintf('Aoc\\Day%s', $day);
 
-if (!class_exists($class)) {
-    fwrite(STDERR, "No solver found for year {$year} day {$day} ({$class})\n");
+if (!class_exists($class) || !is_subclass_of($class, Solver::class)) {
+    fwrite(STDERR, "No solver found for day {$day} ({$class})\n");
     exit(1);
 }
 
-$inputFile = $argv[3] ?? sprintf('%s/inputs/%s/day%s.txt', dirname(__DIR__), $year, $day);
+$inputFile = $argv[2] ?? sprintf('%s/inputs/day%s.txt', dirname(__DIR__), $day);
 
 if (!is_file($inputFile)) {
     fwrite(STDERR, "Input file not found: {$inputFile}\n");
-    fwrite(STDERR, "Save your puzzle input there, or pass a path as the third argument.\n");
+    fwrite(STDERR, "Save your puzzle input there, or pass a path as the second argument.\n");
     exit(1);
 }
 
@@ -42,9 +42,8 @@ if ($input === false) {
     exit(1);
 }
 
-/** @var Solver $solver */
 $solver = new $class();
 
-printf("Year %s, Day %s\n", $year, $day);
+printf("Day %s\n", $day);
 printf("Part 1: %s\n", $solver->partOne($input));
 printf("Part 2: %s\n", $solver->partTwo($input));
