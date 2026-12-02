@@ -17,11 +17,38 @@ final class Day01 extends AbstractDay
     public function partOne(string $input): int
     {
         $counts = $this->countIds($input);
-        arsort($counts);
 
-        $topThree = array_slice(array_keys($counts), 0, 3);
+        // Manually track the three highest counts seen so far, instead of
+        // sorting the whole map. bestId[0] always holds the current
+        // leader, bestId[2] the current third place.
+        $bestId = [null, null, null];
+        $bestCount = [0, 0, 0];
 
-        return (int) array_product($topThree);
+        foreach ($counts as $id => $count) {
+            for ($slot = 0; $slot < 3; $slot++) {
+                if ($count <= $bestCount[$slot]) {
+                    continue;
+                }
+
+                // Push the lower-ranked entries down one slot to make
+                // room, then insert the new value here.
+                for ($shift = 2; $shift > $slot; $shift--) {
+                    $bestId[$shift] = $bestId[$shift - 1];
+                    $bestCount[$shift] = $bestCount[$shift - 1];
+                }
+
+                $bestId[$slot] = $id;
+                $bestCount[$slot] = $count;
+                break;
+            }
+        }
+
+        $product = 1;
+        foreach ($bestId as $id) {
+            $product *= $id ?? 1;
+        }
+
+        return $product;
     }
 
     public function partTwo(string $input): int
@@ -31,18 +58,28 @@ final class Day01 extends AbstractDay
     }
 
     /**
+     * Tokenize the comma-separated list of IDs and count how many times
+     * each one occurs, using the array as a plain hash map.
+     *
      * @return array<int, int> map of ID => number of occurrences
      */
     private function countIds(string $input): array
     {
-        $ids = array_map(
-            'intval',
-            preg_split('/[\s,]+/', trim($input), -1, PREG_SPLIT_NO_EMPTY) ?: [],
-        );
-
         $counts = [];
-        foreach ($ids as $id) {
-            $counts[$id] = ($counts[$id] ?? 0) + 1;
+        $tokens = explode(',', trim($input));
+
+        foreach ($tokens as $token) {
+            $token = trim($token);
+            if ($token === '') {
+                continue;
+            }
+
+            $id = (int) $token;
+
+            if (!isset($counts[$id])) {
+                $counts[$id] = 0;
+            }
+            $counts[$id]++;
         }
 
         return $counts;
