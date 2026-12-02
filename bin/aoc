@@ -1,0 +1,50 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+use Aoc\Solver;
+
+/**
+ * Usage: bin/aoc <year> <day> [inputFile]
+ * Example: bin/aoc 2026 1
+ */
+
+/** @var array<int, string> $argv */
+[, $year, $day] = [...array_pad($argv, 3, null)];
+
+if ($year === null || $day === null) {
+    fwrite(STDERR, "Usage: bin/aoc <year> <day> [inputFile]\n");
+    exit(1);
+}
+
+$day = sprintf('%02d', (int) $day);
+$class = sprintf('Aoc\\Year%s\\Day%s', $year, $day);
+
+if (!class_exists($class)) {
+    fwrite(STDERR, "No solver found for year {$year} day {$day} ({$class})\n");
+    exit(1);
+}
+
+$inputFile = $argv[3] ?? sprintf('%s/inputs/%s/day%s.txt', dirname(__DIR__), $year, $day);
+
+if (!is_file($inputFile)) {
+    fwrite(STDERR, "Input file not found: {$inputFile}\n");
+    fwrite(STDERR, "Save your puzzle input there, or pass a path as the third argument.\n");
+    exit(1);
+}
+
+$input = file_get_contents($inputFile);
+if ($input === false) {
+    fwrite(STDERR, "Could not read input file: {$inputFile}\n");
+    exit(1);
+}
+
+/** @var Solver $solver */
+$solver = new $class();
+
+printf("Year %s, Day %s\n", $year, $day);
+printf("Part 1: %s\n", $solver->partOne($input));
+printf("Part 2: %s\n", $solver->partTwo($input));
