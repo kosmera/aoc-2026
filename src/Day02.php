@@ -8,12 +8,20 @@ use Exception;
 use Kosmera\Aoc\Solver;
 
 /**
- * Day 2: TODO puzzle title.
+ * Day 2: Fulminating Farmland.
  *
  * @see https://adventofcode.com/2026/day/2
  */
 final class Day02 implements Solver
 {
+    /**
+     *
+     * @param array<int, string> $input The lines of the input
+     *
+     * @return array<int, int> The answers for Part 1 and Part 2 (as int)
+     *
+     * @phpstan-return array{int, int}
+     */
     public function solve(array $input): array
     {
         // ---------- Parse input
@@ -31,6 +39,15 @@ final class Day02 implements Solver
     }
 
 
+    /**
+     * Walk make the robot moving by reading program input
+     *
+     * @param array<string> $chars each character of the program input
+     *
+     * @return int the answer for a given simulation based on program input
+     *
+     * @phpstan-return int
+     */
     private function walk(array $chars): int
     {
         $ans = 0;
