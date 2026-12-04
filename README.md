@@ -6,16 +6,28 @@ packaged as a standard Composer project.
 This repository is scoped to the 2026 event only; other years live in their
 own repositories (and may use a different language).
 
+> [!NOTE]  
+> I used AI to scaffold the project structure and help me with test (TDD), as well as the day solver architecture. The resolution is all done by hands.
+
 ## Structure
 
 ```
 .
-├── bin/aoc                  # CLI runner: bin/aoc <day>
+├── bin/aoc                  # CLI (Symfony Console): solve, new, list, help
 ├── src/
-│   ├── Solver.php           # Interface every day implements
-│   ├── AbstractDay.php      # Shared input-parsing helpers
-│   └── Day01.php            # One class per day: partOne()/partTwo()
+│   ├── Aoc/                 # Shared plumbing (namespace Kosmera\Aoc)
+│   │   ├── Command/
+│   │   │   ├── SolveCommand.php  # bin/aoc solve <day> [<input-file>]
+│   │   │   └── NewCommand.php    # bin/aoc new <day>
+│   │   ├── Solver.php       # Interface every day implements
+│   │   ├── Input.php        # Splits raw puzzle text into lines
+│   │   └── Scaffolder.php   # Creates the files for a new day
+│   └── Day01.php            # One class per day, with a single solve()
 ├── tests/
+│   ├── Aoc/
+│   │   ├── Command/         # Command tests (Symfony CommandTester)
+│   │   ├── InputTest.php    # Tests for the line splitting
+│   │   └── ScaffolderTest.php
 │   └── Day01Test.php        # PHPUnit tests, seeded with the puzzle's example
 ├── inputs/                  # Your personal puzzle inputs (gitignored, not committed)
 ├── composer.json
@@ -24,15 +36,22 @@ own repositories (and may use a different language).
 └── .php-cs-fixer.dist.php
 ```
 
-Each day is a small, independent class implementing `Aoc\Solver`:
+Each day is a small, independent class in the `Kosmera` namespace,
+implementing `Kosmera\Aoc\Solver`:
 
 ```php
 interface Solver
 {
-    public function partOne(string $input): string|int;
-    public function partTwo(string $input): string|int;
+    /**
+     * @param list<string> $input the lines of the input, without line breaks
+     * @return array{int|string, int|string} the answers to part 1 and part 2
+     */
+    public function solve(array $input): array;
 }
 ```
+
+The runner reads the input file and splits it into lines (`src/Aoc/Input.php`);
+`solve()` turns those lines into whatever it needs, then answers both parts.
 
 ## Setup
 
@@ -48,15 +67,22 @@ composer install
 2. Run it:
 
    ```bash
-   bin/aoc 1
+   bin/aoc solve 1                  # uses inputs/day01.txt
+   bin/aoc solve 1 path/to/file.txt # or any other input file
    ```
+
+`bin/aoc list` shows every command and `bin/aoc help <command>` shows its
+arguments.
 
 ## Adding a new day
 
-1. Create `src/DayNN.php` extending `Aoc\AbstractDay`.
-2. Create `tests/DayNNTest.php` seeded with the puzzle's worked example.
-3. Save your input to `inputs/dayNN.txt`.
-4. Run `bin/aoc NN`.
+1. Run `bin/aoc new NN`. It creates `src/DayNN.php`, `tests/DayNNTest.php`
+   and an empty `inputs/dayNN.txt`, and never overwrites existing files.
+2. Paste the puzzle's example and its expected answers into the test.
+3. Paste your puzzle input into `inputs/dayNN.txt`.
+4. Implement `solve()`; it returns `[part1, part2]`, with `0` for a part you
+   haven't solved yet.
+5. Run `composer test`, then `bin/aoc solve NN`.
 
 ## Quality checks
 

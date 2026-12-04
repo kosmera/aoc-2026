@@ -5,45 +5,15 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use Aoc\Solver;
+use Kosmera\Aoc\Command\NewCommand;
+use Kosmera\Aoc\Command\SolveCommand;
+use Kosmera\Aoc\Scaffolder;
+use Symfony\Component\Console\Application;
 
-/**
- * Usage: bin/aoc <day> [inputFile]
- * Example: bin/aoc 1
- */
+// Usage: bin/aoc solve <day> [<input-file>] | bin/aoc new <day> | bin/aoc list
+$root = dirname(__DIR__);
 
-/** @var array<int, string> $argv */
-$day = $argv[1] ?? null;
-
-if ($day === null || !ctype_digit($day)) {
-    fwrite(STDERR, "Usage: bin/aoc <day> [inputFile]\n");
-    exit(1);
-}
-
-$day = sprintf('%02d', (int) $day);
-$class = sprintf('Aoc\\Day%s', $day);
-
-if (!class_exists($class) || !is_subclass_of($class, Solver::class)) {
-    fwrite(STDERR, "No solver found for day {$day} ({$class})\n");
-    exit(1);
-}
-
-$inputFile = $argv[2] ?? sprintf('%s/inputs/day%s.txt', dirname(__DIR__), $day);
-
-if (!is_file($inputFile)) {
-    fwrite(STDERR, "Input file not found: {$inputFile}\n");
-    fwrite(STDERR, "Save your puzzle input there, or pass a path as the second argument.\n");
-    exit(1);
-}
-
-$input = file_get_contents($inputFile);
-if ($input === false) {
-    fwrite(STDERR, "Could not read input file: {$inputFile}\n");
-    exit(1);
-}
-
-$solver = new $class();
-
-printf("Day %s\n", $day);
-printf("Part 1: %s\n", $solver->partOne($input));
-printf("Part 2: %s\n", $solver->partTwo($input));
+$app = new Application('Advent of Code 2026');
+$app->addCommand(new SolveCommand($root));
+$app->addCommand(new NewCommand(new Scaffolder($root)));
+$app->run();
