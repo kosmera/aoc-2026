@@ -31,7 +31,8 @@ final class Day02 implements Solver
     }
 
 
-    private function walk(array $chars): int {
+    private function walk(array $chars): int
+    {
         $ans = 0;
         $idx = 0;
 
